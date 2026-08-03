@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Charizard VMAX Rainbow Rare - Champion's Path",
+    "ebay_search_query": "Charizard VMAX Rainbow Rare Champion's Path 074",
+    "category": "Pokemon",
+    "item_type": "Single",
+    "use_tcgplayer_price": true,
+    "reference_resale_price": null,
+    "max_buy_price": 150
+  },
+  {
+    "name": "Pokemon 151 Booster Box",
+    "ebay_search_query": "Pokemon 151 booster box sealed",
+    "category": "Pokemon",
+    "item_type": "Sealed",
+    "use_tcgplayer_price": true,
+    "reference_resale_price": null,
+    "max_buy_price": 200
+  },
+  {
+    "name": "Umbreon VMAX Alt Art - Evolving Skies",
+    "ebay_search_query": "Umbreon VMAX Alt Art Evolving Skies 215",
+    "category": "Pokemon",
+    "item_type": "Single",
+    "use_tcgplayer_price": true,
+    "reference_resale_price": null,
+    "max_buy_price": 200
+  },
+  {
+    "name": "Dragon Ball Super Zenkai Series Booster Box",
+    "ebay_search_query": "Dragon Ball Super Zenkai booster box sealed",
+    "category": "DBZ",
+    "item_type": "Sealed",
+    "use_tcgplayer_price": true,
+    "reference_resale_price": null,
+    "max_buy_price": 180
+  },
+  {
+    "name": "DBZ Panini Premium Pack Bundle (sealed)",
+    "ebay_search_query": "Dragon Ball Z Panini premium pack bundle sealed",
+    "category": "DBZ",
+    "item_type": "Bundle",
+    "use_tcgplayer_price": false,
+    "reference_resale_price": 120,
+    "max_buy_price": 80
+  },
+  {
+    "name": "Super Saiyan Son Goku - Movie Promo",
+    "ebay_search_query": "Dragon Ball Z Super Saiyan Son Goku movie promo card",
+    "category": "DBZ",
+    "item_type": "Single",
+    "use_tcgplayer_price": false,
+    "reference_resale_price": 65,
+    "max_buy_price": 50
+  }
+]
