@@ -1,6 +1,17 @@
 .env
 venv/
+.venv/
 __pycache__/
 *.pyc
-tcgplayer_cache.json
-scanner.log
+*.egg-info/
+build/
+dist/
+
+# Local runtime state - tokens, caches, logs, hits DB. Never commit real scan
+# data or credentials.
+data/*.db
+data/*.json
+data/tokens/
+*.log
+
+config/config.json

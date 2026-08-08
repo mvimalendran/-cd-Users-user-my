@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flip-scanner"
+version = "0.2.0"
+description = "Scans eBay for underpriced Pokemon TCG / Dragon Ball Z-Super cards and sealed product, cross-referenced against TCGPlayer market prices."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "rapidfuzz>=3.6.0",
+]
+
+[project.scripts]
+flip-scanner = "flip_scanner.scan:main"
+flip-scanner-viewer = "flip_scanner.viewer.server:main"
+
+[tool.setuptools.packages.find]
+include = ["flip_scanner*"]
+
+[tool.setuptools.package-data]
+flip_scanner = ["viewer/static/*.html"]

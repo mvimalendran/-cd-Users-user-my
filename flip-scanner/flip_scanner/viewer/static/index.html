@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>flip-scanner dashboard</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Arial, sans-serif; margin: 2rem; background: #f7f7f8; color: #222; }
+  h1 { margin-bottom: 0.25rem; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 1.5rem; }
+  .stats { display: flex; gap: 1.5rem; margin: 1rem 0 2rem; flex-wrap: wrap; }
+  .stat-box { background: white; padding: 1rem 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 6px; }
+  .stat-box .label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat-box .value { font-size: 22px; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 6px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+  th { background: #eee; cursor: pointer; user-select: none; white-space: nowrap; }
+  th:hover { background: #e2e2e2; }
+  th.sorted::after { content: " " attr(data-arrow); }
+  tr:hover td { background: #fafafa; }
+  a.listing-link { color: #1a73e8; text-decoration: none; }
+  a.listing-link:hover { text-decoration: underline; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: white; display: inline-block; }
+  .badge-high { background: #2e9e44; }
+  .badge-low { background: #b8860b; }
+  .margin-cell { font-weight: 700; }
+  .empty-note { padding: 2rem; text-align: center; color: #666; }
+  .controls { margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; }
+  select, input[type="text"] { padding: 5px 8px; font-size: 13px; }
+  .refresh-note { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>flip-scanner dashboard</h1>
+  <p class="subtitle">Pokemon TCG &amp; Dragon Ball Z/Super eBay hits, cross-referenced against TCGPlayer market price. Click a column header to sort.</p>
+
+  <div class="stats">
+    <div class="stat-box"><div class="label">Total Hits</div><div class="value" id="stat-total">-</div></div>
+    <div class="stat-box"><div class="label">High Confidence</div><div class="value" id="stat-high">-</div></div>
+    <div class="stat-box"><div class="label">Avg Margin</div><div class="value" id="stat-avg-margin">-</div></div>
+    <div class="stat-box"><div class="label">Best Margin</div><div class="value" id="stat-best-margin">-</div></div>
+  </div>
+
+  <div class="controls">
+    <label for="confidence-filter">Confidence:</label>
+    <select id="confidence-filter">
+      <option value="all">All</option>
+      <option value="high">High only</option>
+      <option value="low">Low only</option>
+    </select>
+    <label for="category-filter">Category:</label>
+    <select id="category-filter">
+      <option value="all">All</option>
+    </select>
+    <span class="refresh-note">Reload the page to pull the latest scan results.</span>
+  </div>
+
+  <table id="hits-table">
+    <thead>
+      <tr>
+        <th data-key="timestamp">Timestamp</th>
+        <th data-key="title">Title</th>
+        <th data-key="category">Category</th>
+        <th data-key="condition">Condition</th>
+        <th data-key="listing_price">Listing $</th>
+        <th data-key="market_price">Market $</th>
+        <th data-key="margin_pct" data-arrow="&#9660;" class="sorted">Margin %</th>
+        <th data-key="confidence">Confidence</th>
+        <th data-key="listing_url">Link</th>
+      </tr>
+    </thead>
+    <tbody id="hits-body"></tbody>
+  </table>
+  <div id="empty-note" class="empty-note" style="display:none;">No hits yet - run <code>flip-scanner</code> (or <code>python scan.py</code>) to scan.</div>
+
+<script>
+let allHits = [];
+let sortKey = "margin_pct";
+let sortDir = -1; // -1 desc, 1 asc
+
+function fmtMoney(v) { return v == null ? "-" : "$" + Number(v).toFixed(2); }
+function fmtPct(v) { return v == null ? "-" : Number(v).toFixed(1) + "%"; }
+function fmtTime(v) { return v ? String(v).replace("T", " ").slice(0, 19) : ""; }
+
+function applyFiltersAndSort() {
+  const confidenceFilter = document.getElementById("confidence-filter").value;
+  const categoryFilter = document.getElementById("category-filter").value;
+
+  let rows = allHits.filter(h => {
+    if (confidenceFilter !== "all" && h.confidence !== confidenceFilter) return false;
+    if (categoryFilter !== "all" && h.category !== categoryFilter) return false;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if (av == null) av = sortDir === 1 ? Infinity : -Infinity;
+    if (bv == null) bv = sortDir === 1 ? Infinity : -Infinity;
+    if (typeof av === "string") return sortDir * av.localeCompare(bv);
+    return sortDir * (av - bv);
+  });
+
+  renderRows(rows);
+  renderStats(rows);
+}
+
+function renderRows(rows) {
+  const tbody = document.getElementById("hits-body");
+  const emptyNote = document.getElementById("empty-note");
+  tbody.innerHTML = "";
+
+  if (rows.length === 0) {
+    emptyNote.style.display = "block";
+    return;
+  }
+  emptyNote.style.display = "none";
+
+  for (const hit of rows) {
+    const tr = document.createElement("tr");
+    const badgeClass = hit.confidence === "high" ? "badge-high" : "badge-low";
+    tr.innerHTML = `
+      <td>${fmtTime(hit.timestamp)}</td>
+      <td>${escapeHtml(hit.title)}</td>
+      <td>${escapeHtml(hit.category || "")}</td>
+      <td>${escapeHtml(hit.condition || "")}</td>
+      <td>${fmtMoney(hit.listing_price)}</td>
+      <td>${fmtMoney(hit.market_price)}</td>
+      <td class="margin-cell">${fmtPct(hit.margin_pct)}</td>
+      <td><span class="badge ${badgeClass}">${escapeHtml(hit.confidence || "")}</span></td>
+      <td><a class="listing-link" href="${hit.listing_url}" target="_blank" rel="noopener">view &#8599;</a></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function renderStats(rows) {
+  document.getElementById("stat-total").textContent = rows.length;
+  document.getElementById("stat-high").textContent = rows.filter(h => h.confidence === "high").length;
+  const margins = rows.map(h => h.margin_pct).filter(v => v != null);
+  document.getElementById("stat-avg-margin").textContent =
+    margins.length ? (margins.reduce((a, b) => a + b, 0) / margins.length).toFixed(1) + "%" : "-";
+  document.getElementById("stat-best-margin").textContent =
+    margins.length ? Math.max(...margins).toFixed(1) + "%" : "-";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function populateCategoryFilter() {
+  const select = document.getElementById("category-filter");
+  const categories = [...new Set(allHits.map(h => h.category).filter(Boolean))].sort();
+  for (const cat of categories) {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+  }
+}
+
+document.querySelectorAll("th[data-key]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    if (sortKey === key) {
+      sortDir *= -1;
+    } else {
+      sortKey = key;
+      sortDir = -1;
+    }
+    document.querySelectorAll("th").forEach(h => { h.classList.remove("sorted"); h.removeAttribute("data-arrow"); });
+    th.classList.add("sorted");
+    th.setAttribute("data-arrow", sortDir === -1 ? "▼" : "▲");
+    applyFiltersAndSort();
+  });
+});
+
+document.getElementById("confidence-filter").addEventListener("change", applyFiltersAndSort);
+document.getElementById("category-filter").addEventListener("change", applyFiltersAndSort);
+
+fetch("hits.json")
+  .then(r => r.json())
+  .then(data => {
+    allHits = data;
+    populateCategoryFilter();
+    applyFiltersAndSort();
+  })
+  .catch(err => {
+    document.getElementById("empty-note").style.display = "block";
+    document.getElementById("empty-note").textContent = "Could not load hits.json: " + err;
+  });
+</script>
+</body>
+</html>
