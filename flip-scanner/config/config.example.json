@@ -1,0 +1,40 @@
+{
+  "fee_pct": 13,
+  "price_min": 50,
+  "price_max": 200,
+  "min_margin_pct": 20,
+  "match_confidence_threshold": 82,
+  "ebay_results_per_query": 50,
+  "ebay_marketplace_id": "EBAY_US",
+
+  "categories": {
+    "pokemon": {
+      "label": "Pokemon TCG",
+      "tcgplayer_category_id": 3,
+      "broad_queries": [
+        "Pokemon TCG card",
+        "Pokemon TCG booster box sealed",
+        "Pokemon TCG elite trainer box sealed",
+        "Pokemon TCG booster bundle sealed"
+      ]
+    },
+    "dbz": {
+      "label": "Dragon Ball Z/Super TCG",
+      "tcgplayer_category_id": 85,
+      "broad_queries": [
+        "Dragon Ball Super card game",
+        "Dragon Ball Super TCG booster box sealed",
+        "Dragon Ball Z TCG card",
+        "Dragon Ball Super TCG sealed"
+      ]
+    }
+  },
+
+  "priority_watchlist": [
+    { "term": "Destined Rivals", "category": "pokemon", "type": "set" },
+    { "term": "Ascendant Heroes", "category": "pokemon", "type": "set" },
+    { "term": "Perfect Order", "category": "dbz", "type": "set" },
+    { "term": "Cynthia's Spiritomb", "category": "pokemon", "type": "single" },
+    { "term": "Greninja Illustration Rare", "category": "pokemon", "type": "single" }
+  ]
+}
